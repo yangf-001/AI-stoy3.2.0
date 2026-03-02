@@ -1,0 +1,1781 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小助手构建器 - 故事生成器 4.0</title>
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --primary-dark: #2563eb;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            --radius: 8px;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--gray-100);
+            min-height: 100vh;
+        }
+
+        /* 头部 */
+        .header {
+            background: white;
+            border-bottom: 1px solid var(--gray-200);
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header h1 {
+            font-size: 1.25rem;
+            color: var(--gray-800);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        /* 按钮样式 */
+        .btn {
+            padding: 8px 16px;
+            border-radius: var(--radius);
+            border: none;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background: var(--gray-100);
+            color: var(--gray-700);
+            border: 1px solid var(--gray-200);
+        }
+
+        .btn-secondary:hover {
+            background: var(--gray-200);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .btn-sm {
+            padding: 4px 12px;
+            font-size: 0.75rem;
+        }
+
+        /* 主布局 */
+        .main {
+            display: flex;
+            min-height: calc(100vh - 65px);
+        }
+
+        /* 侧边栏 */
+        .sidebar {
+            width: 260px;
+            background: white;
+            border-right: 1px solid var(--gray-200);
+            padding: 16px;
+            overflow-y: auto;
+        }
+
+        .sidebar-section {
+            margin-bottom: 24px;
+        }
+
+        .sidebar-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--gray-500);
+            margin-bottom: 12px;
+            letter-spacing: 0.05em;
+        }
+
+        /* 步骤导航 */
+        .step-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .step-item {
+            padding: 10px 12px;
+            border-radius: var(--radius);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--gray-600);
+            font-size: 0.875rem;
+            transition: all 0.2s;
+        }
+
+        .step-item:hover {
+            background: var(--gray-50);
+        }
+
+        .step-item.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .step-item.completed {
+            color: var(--success);
+        }
+
+        .step-number {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--gray-200);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .step-item.active .step-number {
+            background: white;
+            color: var(--primary);
+        }
+
+        .step-item.completed .step-number {
+            background: var(--success);
+            color: white;
+        }
+
+        /* 内容区 */
+        .content {
+            flex: 1;
+            padding: 24px;
+            overflow-y: auto;
+        }
+
+        .content-card {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .content-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--gray-800);
+            margin-bottom: 8px;
+        }
+
+        .content-desc {
+            color: var(--gray-500);
+            font-size: 0.875rem;
+            margin-bottom: 20px;
+        }
+
+        /* 表单 */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--gray-700);
+            margin-bottom: 6px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--gray-300);
+            border-radius: var(--radius);
+            font-size: 0.875rem;
+            transition: border-color 0.2s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .form-textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .form-select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+            background-position: right 8px center;
+            background-repeat: no-repeat;
+            background-size: 20px;
+            padding-right: 36px;
+        }
+
+        /* 数据源选择器 */
+        .source-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 12px;
+        }
+
+        .source-item {
+            padding: 12px;
+            border: 2px solid var(--gray-200);
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .source-item:hover {
+            border-color: var(--gray-300);
+        }
+
+        .source-item.selected {
+            border-color: var(--primary);
+            background: rgba(59, 130, 246, 0.05);
+        }
+
+        .source-item h4 {
+            font-size: 0.875rem;
+            color: var(--gray-800);
+            margin-bottom: 4px;
+        }
+
+        .source-item p {
+            font-size: 0.75rem;
+            color: var(--gray-500);
+        }
+
+        /* 代码编辑器 */
+        .code-editor {
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 0.875rem;
+            line-height: 1.5;
+            background: var(--gray-900);
+            color: #e5e7eb;
+            border-radius: var(--radius);
+            padding: 16px;
+            min-height: 200px;
+            resize: vertical;
+            width: 100%;
+        }
+
+        .code-editor:focus {
+            outline: none;
+            box-shadow: 0 0 0 2px var(--primary);
+        }
+
+        /* 标签输入 */
+        .tag-input-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 8px;
+            border: 1px solid var(--gray-300);
+            border-radius: var(--radius);
+            min-height: 44px;
+        }
+
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            background: var(--primary);
+            color: white;
+            border-radius: 16px;
+            font-size: 0.75rem;
+        }
+
+        .tag-remove {
+            cursor: pointer;
+            opacity: 0.8;
+        }
+
+        .tag-remove:hover {
+            opacity: 1;
+        }
+
+        .tag-input {
+            border: none;
+            outline: none;
+            flex: 1;
+            min-width: 100px;
+            font-size: 0.875rem;
+        }
+
+        /* 开关 */
+        .toggle {
+            position: relative;
+            width: 44px;
+            height: 24px;
+            background: var(--gray-300);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .toggle.active {
+            background: var(--primary);
+        }
+
+        .toggle::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.2s;
+        }
+
+        .toggle.active::after {
+            transform: translateX(20px);
+        }
+
+        /* 触发器列表 */
+        .trigger-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .trigger-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: var(--gray-50);
+            border-radius: var(--radius);
+        }
+
+        .trigger-item select,
+        .trigger-item input {
+            flex: 1;
+        }
+
+        /* 预览区 */
+        .preview-box {
+            background: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            border-radius: var(--radius);
+            padding: 16px;
+            font-size: 0.875rem;
+            color: var(--gray-700);
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .preview-section {
+            margin-bottom: 12px;
+        }
+
+        .preview-section h4 {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--gray-500);
+            margin-bottom: 6px;
+        }
+
+        /* 图标选择 */
+        .icon-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 8px;
+        }
+
+        .icon-item {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid var(--gray-200);
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-size: 1.25rem;
+            transition: all 0.2s;
+        }
+
+        .icon-item:hover {
+            border-color: var(--gray-300);
+        }
+
+        .icon-item.selected {
+            border-color: var(--primary);
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        /* 颜色选择 */
+        .color-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 8px;
+        }
+
+        .color-item {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .color-item:hover {
+            transform: scale(1.1);
+        }
+
+        .color-item.selected {
+            border-color: var(--gray-800);
+        }
+
+        /* 弹窗 */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--gray-200);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            font-size: 1.125rem;
+        }
+
+        .modal-body {
+            padding: 20px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .modal-footer {
+            padding: 16px 20px;
+            border-top: 1px solid var(--gray-200);
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        /* 小助手列表 */
+        .assistant-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .assistant-card {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: var(--gray-50);
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .assistant-card:hover {
+            background: var(--gray-100);
+        }
+
+        .assistant-card.active {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid var(--primary);
+        }
+
+        .assistant-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+
+        .assistant-info {
+            flex: 1;
+        }
+
+        .assistant-info h4 {
+            font-size: 0.875rem;
+            color: var(--gray-800);
+        }
+
+        .assistant-info p {
+            font-size: 0.75rem;
+            color: var(--gray-500);
+        }
+
+        .assistant-toggle {
+            position: relative;
+            width: 40px;
+            height: 22px;
+            background: var(--gray-300);
+            border-radius: 11px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .assistant-toggle.active {
+            background: var(--success);
+        }
+
+        .assistant-toggle::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 18px;
+            height: 18px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.2s;
+        }
+
+        .assistant-toggle.active::after {
+            transform: translateX(18px);
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--gray-500);
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 12px;
+        }
+
+        /* 变量提示 */
+        .var-hint {
+            background: var(--gray-100);
+            padding: 8px 12px;
+            border-radius: var(--radius);
+            font-size: 0.75rem;
+            color: var(--gray-600);
+            margin-top: 8px;
+        }
+
+        .var-hint code {
+            background: var(--gray-200);
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin: 0 4px;
+        }
+
+        /* 动画 */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1>
+            <span>🤖</span>
+            小助手构建器
+        </h1>
+        <div class="header-actions">
+            <button class="btn btn-secondary" onclick="showPresets()">
+                <span>📋</span> 预设模板
+            </button>
+            <button class="btn btn-primary" onclick="saveAssistant()">
+                <span>💾</span> 保存小助手
+            </button>
+        </div>
+    </header>
+
+    <div class="main">
+        <aside class="sidebar">
+            <div class="sidebar-section">
+                <div class="sidebar-title">我的小助手</div>
+                <div class="assistant-list" id="assistantList">
+                    <div class="empty-state">
+                        <div>暂无小助手</div>
+                    </div>
+                </div>
+                <button class="btn btn-secondary" style="width: 100%; margin-top: 12px;" onclick="createNewAssistant()">
+                    + 新建小助手
+                </button>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-title">配置步骤</div>
+                <div class="step-nav" id="stepNav">
+                    <div class="step-item active" data-step="1">
+                        <span class="step-number">1</span>
+                        <span>基本信息</span>
+                    </div>
+                    <div class="step-item" data-step="2">
+                        <span class="step-number">2</span>
+                        <span>读取配置</span>
+                    </div>
+                    <div class="step-item" data-step="3">
+                        <span class="step-number">3</span>
+                        <span>请求配置</span>
+                    </div>
+                    <div class="step-item" data-step="4">
+                        <span class="step-number">4</span>
+                        <span>显示配置</span>
+                    </div>
+                    <div class="step-item" data-step="5">
+                        <span class="step-number">5</span>
+                        <span>写入配置</span>
+                    </div>
+                    <div class="step-item" data-step="6">
+                        <span class="step-number">6</span>
+                        <span>交互配置</span>
+                    </div>
+                    <div class="step-item" data-step="7">
+                        <span class="step-number">7</span>
+                        <span>触发条件</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <main class="content" id="contentArea">
+            <!-- 步骤1: 基本信息 -->
+            <div class="step-content" data-step="1">
+                <div class="content-card">
+                    <h2 class="content-title">基本信息</h2>
+                    <p class="content-desc">为你的小助手设置名称、图标和颜色</p>
+
+                    <div class="form-group">
+                        <label class="form-label">小助手名称</label>
+                        <input type="text" class="form-input" id="assistantName" placeholder="例如：人设更新小助手" onchange="updateAssistantConfig()">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">描述</label>
+                        <textarea class="form-input form-textarea" id="assistantDescription" placeholder="描述这个小助手的功能..." onchange="updateAssistantConfig()"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">图标</label>
+                        <div class="icon-grid" id="iconGrid"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">颜色</label>
+                        <div class="color-grid" id="colorGrid"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">启用状态</label>
+                        <div class="toggle" id="enabledToggle" onclick="toggleEnabled()"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 步骤2: 读取配置 -->
+            <div class="step-content" data-step="2" style="display: none;">
+                <div class="content-card">
+                    <h2 class="content-title">读取配置</h2>
+                    <p class="content-desc">选择小助手可以读取哪些信息源</p>
+
+                    <div class="form-group">
+                        <label class="form-label">可用信息源</label>
+                        <div class="source-grid" id="dataSourcesGrid"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">已选择的信息源</label>
+                        <div class="tag-input-container" id="selectedSources">
+                            <span class="tag-input" contenteditable="true" data-type="source"></span>
+                        </div>
+                    </div>
+
+                    <div class="var-hint">
+                        可用变量: <code>{{world}}</code> <code>{{characters}}</code> <code>{{currentStory}}</code> <code>{{time}}</code> <code>{{userInput}}</code>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 步骤3: 请求配置 -->
+            <div class="step-content" data-step="3" style="display: none;">
+                <div class="content-card">
+                    <h2 class="content-title">请求配置</h2>
+                    <p class="content-desc">配置如何构建API请求</p>
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            <input type="checkbox" id="requestEnabled" checked onchange="updateRequestConfig()"> 
+                            启用API请求
+                        </label>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">系统提示词</label>
+                        <textarea class="form-input form-textarea" id="systemPrompt" placeholder="设置AI的角色和行为..." onchange="updateRequestConfig()"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">用户提示词模板</label>
+                        <textarea class="form-input form-textarea code-editor" id="userPromptTemplate" placeholder="使用 {{变量名}} 来引用读取的数据..." onchange="updateRequestConfig()"></textarea>
+                        <div class="var-hint">
+                            可用变量: 点击上方已选信息源的标签添加
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">API选项</label>
+                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;">
+                            <div>
+                                <label class="form-label">模型</label>
+                                <select class="form-input form-select" id="apiModel" onchange="updateRequestConfig()">
+                                    <option value="deepseek-chat">DeepSeek</option>
+                                    <option value="gpt-3.5-turbo">GPT-3.5</option>
+                                    <option value="gpt-4">GPT-4</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="form-label">Temperature</label>
+                                <input type="number" class="form-input" id="apiTemperature" value="0.7" step="0.1" min="0" max="2" onchange="updateRequestConfig()">
+                            </div>
+                            <div>
+                                <label class="form-label">Max Tokens</label>
+                                <input type="number" class="form-input" id="apiMaxTokens" value="2000" step="100" onchange="updateRequestConfig()">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">响应解析方式</label>
+                        <select class="form-input form-select" id="parseType" onchange="updateParseConfig()">
+                            <option value="none">不解析（返回原文）</option>
+                            <option value="json">JSON</option>
+                            <option value="tag">标签解析（如【标签】内容）</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 步骤4: 显示配置 -->
+            <div class="step-content" data-step="4" style="display: none;">
+                <div class="content-card">
+                    <h2 class="content-title">显示配置</h2>
+                    <p class="content-desc">配置结果的显示方式</p>
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            <input type="checkbox" id="displayEnabled" checked onchange="updateDisplayConfig()"> 
+                            启用显示
+                        </label>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">显示位置</label>
+                        <select class="form-input form-select" id="displayTarget" onchange="updateDisplayConfig()">
+                            <option value="return">返回值（不显示）</option>
+                            <option value="modal">弹窗</option>
+                            <option value="notification">通知</option>
+                            <option value="sidebar">侧边栏</option>
+                            <option value="panel">指定面板</option>
+                            <option value="console">控制台</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group" id="displayOptionsGroup" style="display: none;">
+                        <label class="form-label">显示选项</label>
+                        <div id="displayOptions">
+                            <div class="form-group">
+                                <label class="form-label">标题</label>
+                                <input type="text" class="form-input" id="displayTitle" placeholder="显示标题" onchange="updateDisplayConfig()">
+                            </div>
+                            <div class="form-group" id="panelSelectorGroup" style="display: none;">
+                                <label class="form-label">面板选择器</label>
+                                <input type="text" class="form-input" id="panelSelector" placeholder="#my-panel" onchange="updateDisplayConfig()">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 步骤5: 写入配置 -->
+            <div class="step-content" data-step="5" style="display: none;">
+                <div class="content-card">
+                    <h2 class="content-title">写入配置</h2>
+                    <p class="content-desc">配置小助手可以修改哪些数据</p>
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            <input type="checkbox" id="writeEnabled" onchange="updateWriteConfig()"> 
+                            启用写入
+                        </label>
+                    </div>
+
+                    <div class="form-group" id="writeActionsGroup" style="display: none;">
+                        <label class="form-label">写入操作</label>
+                        <div id="writeActions"></div>
+                        <button class="btn btn-secondary btn-sm" onclick="addWriteAction()">+ 添加写入操作</button>
+                    </div>
+
+                    <div class="var-hint">
+                        可用变量: <code>$parsed.字段名</code> 引用解析结果<br>
+                        例如: <code>$parsed.description</code> 引用解析结果中的description字段
+                    </div>
+                </div>
+            </div>
+
+            <!-- 步骤6: 交互配置 -->
+            <div class="step-content" data-step="6" style="display: none;">
+                <div class="content-card">
+                    <h2 class="content-title">交互配置</h2>
+                    <p class="content-desc">配置如何与用户交互</p>
+
+                    <div class="form-group">
+                        <label class="form-label">交互模式</label>
+                        <select class="form-input form-select" id="interactMode" onchange="updateInteractConfig()">
+                            <option value="none">无交互（纯自动）</option>
+                            <option value="button">按钮（点击执行）</option>
+                            <option value="form">表单（填写后提交）</option>
+                            <option value="select">选择（从选项中选择）</option>
+                            <option value="confirm">确认框（确认或取消）</option>
+                            <option value="prompt">输入框（输入文本）</option>
+                        </select>
+                    </div>
+
+                    <div id="interactOptions" style="display: none;">
+                        <!-- 动态显示不同的交互选项 -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 步骤7: 触发条件 -->
+            <div class="step-content" data-step="7" style="display: none;">
+                <div class="content-card">
+                    <h2 class="content-title">触发条件</h2>
+                    <p class="content-desc">配置小助手在什么时候自动运行</p>
+
+                    <div class="form-group">
+                        <label class="form-label">触发事件</label>
+                        <div id="triggerList"></div>
+                        <button class="btn btn-secondary btn-sm" onclick="addTrigger()">+ 添加触发器</button>
+                    </div>
+
+                    <div class="preview-box" style="margin-top: 20px;">
+                        <h4>触发事件说明</h4>
+                        <div style="font-size: 0.8rem; color: var(--gray-600);">
+                            <p><strong>scene_generated</strong> - 场景生成后</p>
+                            <p><strong>scene_generating</strong> - 场景生成中</p>
+                            <p><strong>story_started</strong> - 故事开始时</p>
+                            <p><strong>story_ended</strong> - 故事结束时</p>
+                            <p><strong>user_choice</strong> - 用户做出选择后</p>
+                            <p><strong>manual</strong> - 手动触发</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="content-card">
+                    <h2 class="content-title">预览配置</h2>
+                    <div class="preview-box" id="configPreview">
+                        <pre style="white-space: pre-wrap; font-size: 0.75rem;"></pre>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/engine.js"></script>
+    <script src="../js/mini-ai.js"></script>
+    <script>
+        // 全局状态
+        let currentAssistant = null;
+        let config = {
+            id: '',
+            name: '',
+            description: '',
+            icon: '🤖',
+            color: '#3b82f6',
+            enabled: true,
+            read: { sources: [] },
+            request: { enabled: true, systemPrompt: '', userPromptTemplate: '', options: {} },
+            display: { enabled: true, target: 'return', options: {} },
+            write: { enabled: false, actions: [] },
+            interact: { mode: 'none' },
+            triggers: []
+        };
+
+        // 图标列表
+        const icons = ['🤖', '📝', '📖', '⏰', '👤', '📊', '🎯', '💡', '🔮', '🎭', '📜', '⚡', '🌟', '💬', '🎪', '🏆'];
+        
+        // 颜色列表
+        const colors = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#06b6d4', '#84cc16', '#f97316', '#6366f1', '#14b8a6', '#a855f7'];
+
+        // 数据源列表
+        const dataSources = [
+            { id: 'world', name: '世界信息', desc: '世界的所有设定' },
+            { id: 'worldState', name: '世界状态', desc: '时间、天气、氛围' },
+            { id: 'characters', name: '角色列表', desc: '所有角色' },
+            { id: 'mainCharacter', name: '主角', desc: '当前世界的主角' },
+            { id: 'selectedCharacters', name: '选中角色', desc: '当前故事选中的角色' },
+            { id: 'tempCharacters', name: '临时角色', desc: '自动生成的临时角色' },
+            { id: 'characterStats', name: '角色数值', desc: '角色属性值' },
+            { id: 'relationships', name: '角色关系', desc: '角色间关系' },
+            { id: 'currentStory', name: '当前剧情', desc: '正在进行的故事情节' },
+            { id: 'storyHistory', name: '剧情历史', desc: '过去的故事记录' },
+            { id: 'storySummary', name: '剧情摘要', desc: '当前故事摘要' },
+            { id: 'time', name: '时间信息', desc: '当前世界时间' },
+            { id: 'task', name: '任务数据', desc: '任务系统状态' },
+            { id: 'inventory', name: '背包物品', desc: '角色物品' },
+            { id: 'keywords', name: '关键词', desc: '世界关键词' },
+            { id: 'userInput', name: '用户输入', desc: '用户的当前输入' },
+            { id: 'context', name: '上下文', desc: '当前场景上下文' }
+        ];
+
+        // 写入目标列表
+        const writeTargets = [
+            { id: 'character', name: '角色数据', desc: '修改角色属性' },
+            { id: 'characterStats', name: '角色数值', desc: '修改数值' },
+            { id: 'characterProfile', name: '角色档案', desc: '修改档案信息' },
+            { id: 'relationship', name: '角色关系', desc: '修改关系' },
+            { id: 'story', name: '故事内容', desc: '添加故事内容' },
+            { id: 'storyScene', name: '场景内容', desc: '修改场景' },
+            { id: 'task', name: '任务数据', desc: '操作任务' },
+            { id: 'time', name: '时间', desc: '修改时间' },
+            { id: 'worldState', name: '世界状态', desc: '修改状态' }
+        ];
+
+        // 触发事件列表
+        const triggerEvents = [
+            { id: 'scene_generated', name: '场景生成后' },
+            { id: 'scene_generating', name: '场景生成中' },
+            { id: 'story_started', name: '故事开始时' },
+            { id: 'story_ended', name: '故事结束时' },
+            { id: 'user_choice', name: '用户选择后' },
+            { id: 'manual', name: '手动触发' }
+        ];
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            initIcons();
+            initColors();
+            initDataSources();
+            initStepNav();
+            loadAssistantsList();
+        });
+
+        // 初始化图标
+        function initIcons() {
+            const grid = document.getElementById('iconGrid');
+            grid.innerHTML = icons.map(icon => `
+                <div class="icon-item ${icon === config.icon ? 'selected' : ''}" data-icon="${icon}" onclick="selectIcon('${icon}')">
+                    ${icon}
+                </div>
+            `).join('');
+        }
+
+        // 初始化颜色
+        function initColors() {
+            const grid = document.getElementById('colorGrid');
+            grid.innerHTML = colors.map(color => `
+                <div class="color-item ${color === config.color ? 'selected' : ''}" 
+                     data-color="${color}" 
+                     style="background: ${color}"
+                     onclick="selectColor('${color}')">
+                </div>
+            `).join('');
+        }
+
+        // 初始化数据源
+        function initDataSources() {
+            const grid = document.getElementById('dataSourcesGrid');
+            grid.innerHTML = dataSources.map(ds => `
+                <div class="source-item ${config.read.sources.includes(ds.id) ? 'selected' : ''}" 
+                     data-source="${ds.id}" 
+                     onclick="toggleSource('${ds.id}')">
+                    <h4>${ds.name}</h4>
+                    <p>${ds.desc}</p>
+                </div>
+            `).join('');
+        }
+
+        // 初始化步骤导航
+        function initStepNav() {
+            const items = document.querySelectorAll('.step-item');
+            items.forEach(item => {
+                item.addEventListener('click', () => {
+                    const step = item.dataset.step;
+                    goToStep(parseInt(step));
+                });
+            });
+        }
+
+        // 切换步骤
+        function goToStep(step) {
+            // 更新导航
+            document.querySelectorAll('.step-item').forEach((item, index) => {
+                item.classList.remove('active');
+                if (index + 1 === step) {
+                    item.classList.add('active');
+                }
+            });
+
+            // 更新内容
+            document.querySelectorAll('.step-content').forEach(content => {
+                content.style.display = 'none';
+            });
+            document.querySelector(`.step-content[data-step="${step}"]`).style.display = 'block';
+
+            // 更新预览
+            if (step === 7) {
+                updatePreview();
+            }
+
+            // 更新显示选项
+            if (step === 4) {
+                updateDisplayOptions();
+            }
+        }
+
+        // 选择图标
+        function selectIcon(icon) {
+            config.icon = icon;
+            document.querySelectorAll('.icon-item').forEach(item => {
+                item.classList.toggle('selected', item.dataset.icon === icon);
+            });
+        }
+
+        // 选择颜色
+        function selectColor(color) {
+            config.color = color;
+            document.querySelectorAll('.color-item').forEach(item => {
+                item.classList.toggle('selected', item.dataset.color === color);
+            });
+        }
+
+        // 切换数据源
+        function toggleSource(sourceId) {
+            const index = config.read.sources.indexOf(sourceId);
+            if (index >= 0) {
+                config.read.sources.splice(index, 1);
+            } else {
+                config.read.sources.push(sourceId);
+            }
+            
+            // 更新UI
+            document.querySelectorAll('.source-item').forEach(item => {
+                item.classList.toggle('selected', config.read.sources.includes(item.dataset.source));
+            });
+            
+            // 更新已选标签
+            updateSelectedSources();
+        }
+
+        // 更新已选数据源显示
+        function updateSelectedSources() {
+            const container = document.getElementById('selectedSources');
+            const existingTags = container.querySelectorAll('.tag');
+            existingTags.forEach(tag => tag.remove());
+            
+            config.read.sources.forEach(source => {
+                const ds = dataSources.find(d => d.id === source);
+                if (ds) {
+                    const tag = document.createElement('span');
+                    tag.className = 'tag';
+                    tag.innerHTML = `${ds.name}<span class="tag-remove" onclick="removeSource('${source}')">&times;</span>`;
+                    container.insertBefore(tag, container.querySelector('.tag-input'));
+                }
+            });
+        }
+
+        // 移除数据源
+        function removeSource(sourceId) {
+            toggleSource(sourceId);
+        }
+
+        // 切换启用状态
+        function toggleEnabled() {
+            config.enabled = !config.enabled;
+            document.getElementById('enabledToggle').classList.toggle('active', config.enabled);
+        }
+
+        // 更新配置
+        function updateAssistantConfig() {
+            config.name = document.getElementById('assistantName').value;
+            config.description = document.getElementById('assistantDescription').value;
+        }
+
+        // 更新请求配置
+        function updateRequestConfig() {
+            config.request.enabled = document.getElementById('requestEnabled').checked;
+            config.request.systemPrompt = document.getElementById('systemPrompt').value;
+            config.request.userPromptTemplate = document.getElementById('userPromptTemplate').value;
+            config.request.options = {
+                model: document.getElementById('apiModel').value,
+                temperature: parseFloat(document.getElementById('apiTemperature').value),
+                maxTokens: parseInt(document.getElementById('apiMaxTokens').value)
+            };
+            
+            const parseType = document.getElementById('parseType').value;
+            config.request.parse = parseType === 'none' ? null : { type: parseType };
+        }
+
+        // 更新解析配置
+        function updateParseConfig() {
+            updateRequestConfig();
+        }
+
+        // 更新显示配置
+        function updateDisplayConfig() {
+            config.display.enabled = document.getElementById('displayEnabled').checked;
+            config.display.target = document.getElementById('displayTarget').value;
+            config.display.options = {
+                title: document.getElementById('displayTitle')?.value || '',
+                selector: document.getElementById('panelSelector')?.value || ''
+            };
+            updateDisplayOptions();
+        }
+
+        // 更新显示选项
+        function updateDisplayOptions() {
+            const target = document.getElementById('displayTarget').value;
+            const optionsGroup = document.getElementById('displayOptionsGroup');
+            const panelGroup = document.getElementById('panelSelectorGroup');
+            
+            if (target === 'modal' || target === 'notification') {
+                optionsGroup.style.display = 'block';
+                panelGroup.style.display = 'none';
+            } else if (target === 'panel') {
+                optionsGroup.style.display = 'block';
+                panelGroup.style.display = 'block';
+            } else {
+                optionsGroup.style.display = 'none';
+            }
+        }
+
+        // 更新写入配置
+        function updateWriteConfig() {
+            config.write.enabled = document.getElementById('writeEnabled').checked;
+            document.getElementById('writeActionsGroup').style.display = config.write.enabled ? 'block' : 'none';
+        }
+
+        // 更新交互配置
+        function updateInteractConfig() {
+            config.interact.mode = document.getElementById('interactMode').value;
+            
+            const optionsDiv = document.getElementById('interactOptions');
+            optionsDiv.style.display = config.interact.mode !== 'none' ? 'block' : 'none';
+            
+            // 根据不同模式显示不同选项
+            let html = '';
+            switch (config.interact.mode) {
+                case 'button':
+                    html = `
+                        <div class="form-group">
+                            <label class="form-label">按钮文字</label>
+                            <input type="text" class="form-input" id="buttonLabel" value="执行" onchange="config.interact.label = this.value">
+                        </div>
+                    `;
+                    break;
+                case 'form':
+                    html = `
+                        <div class="form-group">
+                            <label class="form-label">表单字段</label>
+                            <div id="formFields"></div>
+                            <button class="btn btn-secondary btn-sm" onclick="addFormField()">+ 添加字段</button>
+                        </div>
+                    `;
+                    break;
+                case 'select':
+                    html = `
+                        <div class="form-group">
+                            <label class="form-label">选项</label>
+                            <textarea class="form-input" id="selectOptions" placeholder="每行一个选项" onchange="config.interact.options = this.value.split('\\n').filter(Boolean)"></textarea>
+                        </div>
+                    `;
+                    break;
+                case 'confirm':
+                    html = `
+                        <div class="form-group">
+                            <label class="form-label">确认消息</label>
+                            <input type="text" class="form-input" id="confirmMessage" value="确认执行？" onchange="config.interact.message = this.value">
+                        </div>
+                    `;
+                    break;
+                case 'prompt':
+                    html = `
+                        <div class="form-group">
+                            <label class="form-label">输入提示</label>
+                            <input type="text" class="form-input" id="promptLabel" value="请输入：" onchange="config.interact.label = this.value">
+                        </div>
+                    `;
+                    break;
+            }
+            optionsDiv.innerHTML = html;
+        }
+
+        // 添加写入操作
+        function addWriteAction() {
+            const actions = document.getElementById('writeActions');
+            const actionDiv = document.createElement('div');
+            actionDiv.className = 'trigger-item';
+            actionDiv.innerHTML = `
+                <select class="form-input form-select" onchange="updateWriteAction(this)">
+                    ${writeTargets.map(t => `<option value="${t.id}">${t.name}</option>`).join('')}
+                </select>
+                <input type="text" class="form-input" placeholder="参数（JSON格式）" onchange="updateWriteAction(this)">
+                <button class="btn btn-danger btn-sm" onclick="this.parentElement.remove()">删除</button>
+            `;
+            actions.appendChild(actionDiv);
+        }
+
+        // 更新写入操作
+        function updateWriteAction(selectEl) {
+            const actionDiv = selectEl.parentElement;
+            const target = selectEl.value;
+            const params = actionDiv.querySelector('input').value;
+            
+            const action = {
+                target: target,
+                trigger: 'always',
+                params: params ? JSON.parse(params) : {}
+            };
+            
+            const index = Array.from(actionDiv.parentElement.children).indexOf(actionDiv);
+            config.write.actions[index] = action;
+        }
+
+        // 添加触发器
+        function addTrigger() {
+            const list = document.getElementById('triggerList');
+            const triggerDiv = document.createElement('div');
+            triggerDiv.className = 'trigger-item';
+            triggerDiv.innerHTML = `
+                <select class="form-input form-select" onchange="updateTrigger(this)">
+                    ${triggerEvents.map(e => `<option value="${e.id}">${e.name}</option>`).join('')}
+                </select>
+                <input type="number" class="form-input" placeholder="延迟(ms)" value="0" style="width: 100px" onchange="updateTrigger(this)">
+                <button class="btn btn-danger btn-sm" onclick="this.parentElement.remove()">删除</button>
+            `;
+            list.appendChild(triggerDiv);
+        }
+
+        // 更新触发器
+        function updateTrigger(selectEl) {
+            const triggerDiv = selectEl.parentElement;
+            const event = triggerDiv.querySelector('select').value;
+            const delay = parseInt(triggerDiv.querySelector('input').value) || 0;
+            
+            const triggers = Array.from(document.getElementById('triggerList').children).map(div => ({
+                event: div.querySelector('select').value,
+                delay: parseInt(div.querySelector('input').value) || 0
+            }));
+            
+            config.triggers = triggers;
+        }
+
+        // 更新预览
+        function updatePreview() {
+            const preview = document.getElementById('configPreview');
+            preview.querySelector('pre').textContent = JSON.stringify(config, null, 2);
+        }
+
+        // 加载小助手列表
+        function loadAssistantsList() {
+            const list = document.getElementById('assistantList');
+            const saved = window.FlexAssistant ? window.FlexAssistant.getAllSaved() : [];
+            
+            if (saved.length === 0) {
+                list.innerHTML = '<div class="empty-state"><div>暂无小助手</div></div>';
+                return;
+            }
+            
+            list.innerHTML = saved.map(a => `
+                <div class="assistant-card ${currentAssistant?.id === a.id ? 'active' : ''}" onclick="loadAssistant('${a.id}')">
+                    <div class="assistant-icon" style="background: ${a.color || '#3b82f6'}20">${a.icon || '🤖'}</div>
+                    <div class="assistant-info">
+                        <h4>${a.name}</h4>
+                        <p>${a.description || '无描述'}</p>
+                    </div>
+                    <div class="assistant-toggle ${a.enabled !== false ? 'active' : ''}" onclick="event.stopPropagation(); toggleAssistantEnabled('${a.id}')"></div>
+                </div>
+            `).join('');
+        }
+
+        // 创建新小助手
+        function createNewAssistant() {
+            currentAssistant = {
+                id: `assistant_${Date.now()}`,
+                name: '新小助手',
+                description: '',
+                icon: '🤖',
+                color: '#3b82f6',
+                enabled: true,
+                read: { sources: [] },
+                request: { enabled: true, systemPrompt: '', userPromptTemplate: '', options: {} },
+                display: { enabled: true, target: 'return', options: {} },
+                write: { enabled: false, actions: [] },
+                interact: { mode: 'none' },
+                triggers: []
+            };
+            
+            // 重置表单
+            document.getElementById('assistantName').value = currentAssistant.name;
+            document.getElementById('assistantDescription').value = currentAssistant.description;
+            config = { ...currentAssistant };
+            
+            initIcons();
+            initColors();
+            initDataSources();
+            goToStep(1);
+        }
+
+        // 加载小助手
+        function loadAssistant(id) {
+            const assistant = window.FlexAssistant ? window.FlexAssistant.load(id) : null;
+            if (!assistant) return;
+            
+            currentAssistant = assistant.toConfig ? assistant.toConfig() : assistant;
+            config = { ...currentAssistant };
+            
+            // 填充表单
+            document.getElementById('assistantName').value = config.name || '';
+            document.getElementById('assistantDescription').value = config.description || '';
+            
+            initIcons();
+            initColors();
+            initDataSources();
+            
+            // 初始化请求配置
+            if (config.request) {
+                document.getElementById('requestEnabled').checked = config.request.enabled !== false;
+                document.getElementById('systemPrompt').value = config.request.systemPrompt || '';
+                document.getElementById('userPromptTemplate').value = config.request.userPromptTemplate || '';
+                document.getElementById('apiModel').value = config.request.options?.model || 'deepseek-chat';
+                document.getElementById('apiTemperature').value = config.request.options?.temperature || 0.7;
+                document.getElementById('apiMaxTokens').value = config.request.options?.maxTokens || 2000;
+            }
+            
+            // 初始化显示配置
+            if (config.display) {
+                document.getElementById('displayEnabled').checked = config.display.enabled !== false;
+                document.getElementById('displayTarget').value = config.display.target || 'return';
+                document.getElementById('displayTitle').value = config.display.options?.title || '';
+                document.getElementById('panelSelector').value = config.display.options?.selector || '';
+                updateDisplayOptions();
+            }
+            
+            // 初始化写入配置
+            if (config.write) {
+                document.getElementById('writeEnabled').checked = config.write.enabled || false;
+                document.getElementById('writeActionsGroup').style.display = config.write.enabled ? 'block' : 'none';
+            }
+            
+            // 初始化交互配置
+            if (config.interact) {
+                document.getElementById('interactMode').value = config.interact.mode || 'none';
+                updateInteractConfig();
+            }
+            
+            // 初始化触发器
+            if (config.triggers && config.triggers.length > 0) {
+                const triggerList = document.getElementById('triggerList');
+                triggerList.innerHTML = '';
+                config.triggers.forEach(() => addTrigger());
+            }
+            
+            goToStep(1);
+        }
+
+        // 切换小助手启用状态
+        function toggleAssistantEnabled(id) {
+            const assistant = window.FlexAssistant ? window.FlexAssistant.load(id) : null;
+            if (!assistant) return;
+            
+            const config = assistant.toConfig ? assistant.toConfig() : assistant;
+            config.enabled = config.enabled === false;
+            assistant.enabled = config.enabled;
+            assistant.save();
+            
+            loadAssistantsList();
+        }
+
+        // 保存小助手
+        function saveAssistant() {
+            if (!config.name) {
+                alert('请输入小助手名称');
+                return;
+            }
+            
+            if (!config.id) {
+                config.id = `assistant_${Date.now()}`;
+            }
+            
+            const assistant = new window.FlexAssistant(config);
+            assistant.save();
+            
+            loadAssistantsList();
+            
+            alert('保存成功！');
+        }
+
+        // 显示预设模板
+        function showPresets() {
+            const presets = [
+                {
+                    id: 'story',
+                    name: '故事生成小助手',
+                    description: '生成故事场景和情节',
+                    icon: '📖',
+                    color: '#3b82f6',
+                    read: { sources: ['world', 'characters', 'mainCharacter', 'currentStory', 'time'] },
+                    request: { 
+                        enabled: true, 
+                        systemPrompt: '你是一个专业的小说作家，擅长创作引人入胜的故事。',
+                        userPromptTemplate: '【任务】生成下一个故事场景\n\n{{world}}\n\n{{currentStory}}\n\n请生成一个精彩的故事场景。',
+                        options: { model: 'deepseek-chat', temperature: 0.8, maxTokens: 2000 }
+                    },
+                    display: { enabled: false, target: 'return' },
+                    write: { enabled: false },
+                    interact: { mode: 'none' },
+                    triggers: [{ event: 'user_choice', delay: 0 }]
+                },
+                {
+                    id: 'profile',
+                    name: '人设更新小助手',
+                    description: '根据故事内容更新角色档案',
+                    icon: '📝',
+                    color: '#10b981',
+                    read: { sources: ['mainCharacter', 'currentStory'] },
+                    request: { 
+                        enabled: true, 
+                        systemPrompt: '你是一个角色分析师，擅长分析故事中角色的表现。',
+                        userPromptTemplate: '【任务】分析角色在故事中的表现\n\n【主角】{{mainCharacter}}\n\n【最近剧情】{{currentStory}}\n\n请分析角色表现，用以下格式输出：\n【角色描述】角色的描述\n【角色性格】角色的性格特点',
+                        options: { model: 'deepseek-chat', temperature: 0.7, maxTokens: 1000 },
+                        parse: { type: 'tag' }
+                    },
+                    display: { enabled: true, target: 'notification', options: { type: 'success' } },
+                    write: { 
+                        enabled: true, 
+                        actions: [
+                            { target: 'characterProfile', trigger: 'always', params: { characterId: '$data.mainCharacter.id', section: 'dynamicProfile', key: 'description', value: '$parsed.角色描述' } }
+                        ]
+                    },
+                    interact: { mode: 'none' },
+                    triggers: [{ event: 'scene_generated', delay: 1000 }]
+                },
+                {
+                    id: 'stats',
+                    name: '数值分析小助手',
+                    description: '分析并更新角色数值',
+                    icon: '📊',
+                    color: '#f59e0b',
+                    read: { sources: ['characterStats', 'currentStory'] },
+                    request: { 
+                        enabled: true, 
+                        systemPrompt: '你是一个游戏数值分析师，擅长分析角色属性变化。',
+                        userPromptTemplate: '【任务】分析角色数值变化\n\n【角色数值】{{characterStats}}\n\n【剧情内容】{{currentStory}}\n\n请分析哪些数值发生了变化，用以下格式输出：\n【数值变化】数值名:变化值（如：欲望:+10）',
+                        options: { model: 'deepseek-chat', temperature: 0.6, maxTokens: 500 },
+                        parse: { type: 'tag' }
+                    },
+                    display: { enabled: true, target: 'notification' },
+                    write: { 
+                        enabled: true,
+                        actions: [
+                            { target: 'characterStats', trigger: 'always', params: { characterId: '$data.mainCharacter.id', statName: '$parsed.数值名', value: '$parsed.变化值' } }
+                        ]
+                    },
+                    interact: { mode: 'none' },
+                    triggers: [{ event: 'scene_generated', delay: 1500 }]
+                },
+                {
+                    id: 'time',
+                    name: '时间管理小助手',
+                    description: '跟踪和管理故事时间',
+                    icon: '⏰',
+                    color: '#06b6d4',
+                    read: { sources: ['time', 'currentStory'] },
+                    request: { 
+                        enabled: true, 
+                        systemPrompt: '你是一个时间管理专家，擅长从故事内容中提取时间信息。',
+                        userPromptTemplate: '【当前时间】{{time}}\n\n【剧情内容】{{currentStory}}\n\n请分析剧情中提到的时间变化，用以下格式输出：\n【时间变化】过了多少分钟（数字）',
+                        options: { model: 'deepseek-chat', temperature: 0.3, maxTokens: 200 },
+                        parse: { type: 'tag' }
+                    },
+                    display: { enabled: false, target: 'return' },
+                    write: { 
+                        enabled: true,
+                        actions: [
+                            { target: 'time', trigger: 'always', params: { delta: '$parsed.时间变化' } }
+                        ]
+                    },
+                    interact: { mode: 'none' },
+                    triggers: [{ event: 'scene_generated', delay: 500 }]
+                },
+                {
+                    id: 'diary',
+                    name: '日记生成小助手',
+                    description: '生成角色日记',
+                    icon: '📜',
+                    color: '#8b5cf6',
+                    read: { sources: ['mainCharacter', 'currentStory'] },
+                    request: { 
+                        enabled: true, 
+                        systemPrompt: '你是一个日记作家，擅长以角色视角写日记。',
+                        userPromptTemplate: '【角色】{{mainCharacter}}\n\n【最近经历】{{currentStory}}\n\n请以这个角色的视角写一篇日记，记录最近的经历和感受。',
+                        options: { model: 'deepseek-chat', temperature: 0.8, maxTokens: 1000 }
+                    },
+                    display: { enabled: true, target: 'modal', options: { title: '角色日记' } },
+                    write: { 
+                        enabled: true,
+                        actions: [
+                            { target: 'story', trigger: 'always', params: { title: '角色日记', content: '$parsed', type: 'diary' } }
+                        ]
+                    },
+                    interact: { mode: 'none' },
+                    triggers: [{ event: 'story_ended', delay: 0 }]
+                },
+                {
+                    id: 'summary',
+                    name: '总结小助手',
+                    description: '生成故事总结和摘要',
+                    icon: '🏆',
+                    color: '#ec4899',
+                    read: { sources: ['storyHistory'] },
+                    request: { 
+                        enabled: true, 
+                        systemPrompt: '你是一个故事总结专家，擅长概括故事要点。',
+                        userPromptTemplate: '【任务】为以下故事生成总结\n\n{{storyHistory}}\n\n请生成一个简要总结，包括：\n1. 故事主线\n2. 关键事件\n3. 角色发展',
+                        options: { model: 'deepseek-chat', temperature: 0.5, maxTokens: 800 }
+                    },
+                    display: { enabled: true, target: 'modal', options: { title: '故事总结' } },
+                    write: { enabled: false },
+                    interact: { mode: 'none' },
+                    triggers: [{ event: 'story_ended', delay: 1000 }]
+                }
+            ];
+            
+            const html = presets.map(p => `
+                <div class="assistant-card" onclick="loadPreset('${p.id}')" style="cursor: pointer;">
+                    <div class="assistant-icon" style="background: ${p.color}20">${p.icon}</div>
+                    <div class="assistant-info">
+                        <h4>${p.name}</h4>
+                        <p>${p.description}</p>
+                    </div>
+                </div>
+            `).join('');
+            
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay';
+            modal.innerHTML = `
+                <div class="modal">
+                    <div class="modal-header">
+                        <h3>选择预设模板</h3>
+                        <button class="btn btn-secondary btn-sm" onclick="this.closest('.modal-overlay').remove()">关闭</button>
+                    </div>
+                    <div class="modal-body">
+                        ${html}
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        // 加载预设
+        function loadPreset(presetId) {
+            const presets = {
+                story: {
+                    name: '故事生成小助手',
+                    description: '生成故事场景和情节',
+                    icon: '📖',
+                    color: '#3b82f6',
+                    read: { sources: ['world', 'characters', 'mainCharacter', 'currentStory', 'time'] },
+                    request: { enabled: true, systemPrompt: '你是一个专业的小说作家，擅长创作引人入胜的故事。', userPromptTemplate: '【任务】生成下一个故事场景\n\n{{world}}\n\n{{currentStory}}\n\n请生成一个精彩的故事场景。', options: { model: 'deepseek-chat', temperature: 0.8, maxTokens: 2000 } },
+                    display: { enabled: false, target: 'return' },
+                    write: { enabled: false },
+                    interact: { mode: 'none' },
+                    triggers: [{ event: 'user_choice', delay: 0 }]
+                },
+                profile: {
+                    name: '人设更新小助手',
+                    description: '根据故事内容更新角色档案',
+                    icon: '📝',
+                    color: '#10b981',
+                    read: { sources: ['mainCharacter', 'currentStory'] },
+                    request: { enabled: true, systemPrompt: '你是一个角色分析师，擅长分析故事中角色的表现。', userPromptTemplate: '【任务】分析角色在故事中的表现\n\n【主角】{{mainCharacter}}\n\n【最近剧情】{{currentStory}}\n\n请分析角色表现，用以下格式输出：\n【角色描述】角色的描述\n【角色性格】角色的性格特点', options: { model: 'deepseek-chat', temperature: 0.7, maxTokens: 1000 }, parse: { type: 'tag' } },
+                    display: { enabled: true, target: 'notification', options: { type: 'success' } },
+                    write: { enabled: true, actions: [] },
+                    interact: { mode: 'none' },
+                    triggers: [{ event: 'scene_generated', delay: 1000 }]
+                },
+                stats: {
+                    name: '数值分析小助手',
+                    description: '分析并更新角色数值',
+                    icon: '📊',
+                    color: '#f59e0b',
+                    read: { sources: ['characterStats', 'currentStory'] },
+                    request: { enabled: true, systemPrompt: '你是一个游戏数值分析师，擅长分析角色属性变化。', userPromptTemplate: '【任务】分析角色数值变化\n\n【角色数值】{{characterStats}}\n\n【剧情内容】{{currentStory}}\n\n请分析哪些数值发生了变化，用以下格式输出：\n【数值变化】数值名:变化值（如：欲望:+10）', options: { model: 'deepseek-chat', temperature: 0.6, maxTokens: 500 }, parse: { type: 'tag' } },
+                    display: { enabled: true, target: 'notification' },
+                    write: { enabled: true, actions: [] },
+                    interact: { mode: 'none' },
+                    triggers: [{ event: 'scene_generated', delay: 1500 }]
+                },
+                time: {
+                    name: '时间管理小助手',
+                    description: '跟踪和管理故事时间',
+                    icon: '⏰',
+                    color: '#06b6d4',
+                    read: { sources: ['time', 'currentStory'] },
+                    request: { enabled: true, systemPrompt: '你是一个时间管理专家，擅长从故事内容中提取时间信息。', userPromptTemplate: '【当前时间】{{time}}\n\n【剧情内容】{{currentStory}}\n\n请分析剧情中提到的时间变化，用以下格式输出：\n【时间变化】过了多少分钟（数字）', options: { model: 'deepseek-chat', temperature: 0.3, maxTokens: 200 }, parse: { type: 'tag' } },
+                    display: { enabled: false, target: 'return' },
+                    write: { enabled: true, actions: [] },
+                    interact: { mode: 'none' },
+                    triggers: [{ event: 'scene_generated', delay: 500 }]
+                },
+                diary: {
+                    name: '日记生成小助手',
+                    description: '生成角色日记',
+                    icon: '📜',
+                    color: '#8b5cf6',
+                    read: { sources: ['mainCharacter', 'currentStory'] },
+                    request: { enabled: true, systemPrompt: '你是一个日记作家，擅长以角色视角写日记。', userPromptTemplate: '【角色】{{mainCharacter}}\n\n【最近经历】{{currentStory}}\n\n请以这个角色的视角写一篇日记，记录最近的经历和感受。', options: { model: 'deepseek-chat', temperature: 0.8, maxTokens: 1000 } },
+                    display: { enabled: true, target: 'modal', options: { title: '角色日记' } },
+                    write: { enabled: true, actions: [] },
+                    interact: { mode: 'none' },
+                    triggers: [{ event: 'story_ended', delay: 0 }]
+                },
+                summary: {
+                    name: '总结小助手',
+                    description: '生成故事总结和摘要',
+                    icon: '🏆',
+                    color: '#ec4899',
+                    read: { sources: ['storyHistory'] },
+                    request: { enabled: true, systemPrompt: '你是一个故事总结专家，擅长概括故事要点。', userPromptTemplate: '【任务】为以下故事生成总结\n\n{{storyHistory}}\n\n请生成一个简要总结，包括：\n1. 故事主线\n2. 关键事件\n3. 角色发展', options: { model: 'deepseek-chat', temperature: 0.5, maxTokens: 800 } },
+                    display: { enabled: true, target: 'modal', options: { title: '故事总结' } },
+                    write: { enabled: false },
+                    interact: { mode: 'none' },
+                    triggers: [{ event: 'story_ended', delay: 1000 }]
+                }
+            };
+            
+            const preset = presets[presetId];
+            if (!preset) return;
+            
+            config = {
+                id: `assistant_${Date.now()}`,
+                ...preset,
+                triggers: []
+            };
+            
+            document.getElementById('assistantName').value = config.name;
+            document.getElementById('assistantDescription').value = config.description;
+            
+            initIcons();
+            initColors();
+            initDataSources();
+            
+            // 填充配置
+            document.getElementById('requestEnabled').checked = config.request.enabled;
+            document.getElementById('systemPrompt').value = config.request.systemPrompt;
+            document.getElementById('userPromptTemplate').value = config.request.userPromptTemplate;
+            document.getElementById('apiModel').value = config.request.options.model;
+            document.getElementById('apiTemperature').value = config.request.options.temperature;
+            document.getElementById('apiMaxTokens').value = config.request.options.maxTokens;
+            
+            document.getElementById('displayEnabled').checked = config.display.enabled;
+            document.getElementById('displayTarget').value = config.display.target;
+            
+            document.querySelectorAll('.modal-overlay').forEach(m => m.remove());
+            
+            goToStep(1);
+            
+            alert('已加载预设模板，请根据需要调整配置');
+        }
+    </script>
+</body>
+</html>
